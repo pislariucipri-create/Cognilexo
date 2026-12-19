@@ -203,6 +203,9 @@ table.t select,table.t input[type=number],table.t input.cell{padding:6px 8px;bor
 footer.note{text-align:center;color:var(--ink2);font-size:15px;margin-top:10px}
 @media(max-width:520px){body{font-size:17px}.top{padding:10px 12px}.logo{font-size:22px}.pic .em{font-size:60px}.chip{font-size:21px}}
 .sfig{display:block;margin:16px 0;text-align:center;text-transform:none;letter-spacing:0;line-height:0}.sfig svg{width:min(420px,100%);height:auto;border-radius:24px;border:3px solid var(--line);background:#fff}
+.em img.ph,.ph{width:1em;height:1em;object-fit:contain;background:#fff;border-radius:12px;display:block;margin:0 auto}
+.seqc .em img.ph{width:100%;height:auto;aspect-ratio:240/170;object-fit:contain;background:#fff;border-radius:16px;border:2px solid var(--line)}
+.ill img.ph,.scenebox img.ph,.sfig img.ph{width:min(400px,94%);height:auto;aspect-ratio:240/170;object-fit:contain;border-radius:24px;border:3px solid var(--line);background:#fff;margin:0 auto}
 </style>
 </head>
 <body>
@@ -681,7 +684,15 @@ function dnd(el,{onDrop,onTap,onStart}){
   document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up);
  });
 }
-const em=(e,w)=>`<span class="em">${e}</span>${w?esc(w):''}`;
+/* ===== poze reale: linkuri Wikimedia Commons pentru obiecte; poze locale (folderul poze/) pentru ilustrațiile cu acțiuni.
+   Dacă o poză nu se încarcă, se afișează automat desenul/emoji-ul inițial. ===== */
+const PHFB=[];
+const WM=f=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width=420';
+const PHOTO={'⚽':WM('Soccerball.jpg'),'🍎':WM('Red Apple.jpg'),'🏠':WM('Small Single-family home.jpg'),'🐱':WM('Siamese cat sitting.jpg'),'📖':WM('Empty book.jpg'),'🌸':WM('Pink tulip flower.jpg'),'🚗':WM('Red Toyota GT86 (side).jpg'),'🎒':WM('School bag backpack.jpg'),'⏰':WM('Windup alarm clock.jpg'),'🥛':WM('Glass of milk.jpg'),'👟':WM('Black Converse sneakers.JPG'),'🪑':WM('Wooden Chair.jpg'),'🥕':WM('Carrots.JPG'),'🧅':WM('Onion on White.JPG'),'🥒':WM('ARS cucumber.jpg'),'🥬':WM('Cabbage.jpg'),'🍅':WM('Tomatoes plain and sliced.jpg'),'🥔':WM('Potato 123.jpg'),'🫑':WM('Green-Bell-Pepper.jpg'),'🫘':WM('Green beans.jpg'),'RADISH':WM('Radish 3371103037 4ab07db0bf o.jpg')};
+function phImg(src,fb,alt){PHFB.push(fb);return `<img class="ph" src="${src}" alt="${alt||''}" loading="lazy" referrerpolicy="no-referrer" onerror="phFail(this)" data-fb="${PHFB.length-1}">`}
+function phFail(i){const f=PHFB[+i.dataset.fb];if(f!=null){const t=document.createElement('template');t.innerHTML=f;i.replaceWith(t.content)}}
+window.phFail=phFail;
+const em=(e,w)=>{const k=(typeof ICO!=='undefined'&&e===ICO.radish)?'RADISH':e;const p=PHOTO[k];return `<span class="em">${p?phImg(p,e,w):e}</span>${w?esc(w):''}`};
 
 /* ---- SECȚIUNEA 1 ---- */
 const OBJ=[['minge','⚽'],['măr','🍎'],['casă','🏠'],['pisică','🐱'],['carte','📖'],['floare','🌸'],['mașină','🚗'],['ghiozdan','🎒'],['ceas','⏰'],['pahar','🥛'],['pantof','👟'],['scaun','🪑']].map(([w,e])=>({w,e}));
@@ -825,6 +836,11 @@ ILL.pr={
   lim(62,118,60,140,11,pants)+lim(78,118,80,140,11,pants)+body(70,72,48,shirtC)+hd(70,50,{})+lim(84,86,112,84,9,shirtC)+dot(114,83,6,KS)+'<path d="M114 83l8-3" stroke="#E53935" stroke-width="5" stroke-linecap="round"/>')
 };
 })();
+/* poze locale pentru acțiuni: poze/<nume>.jpg */
+const LOCALPH=(src,fb,k)=>phImg('poze/'+k+'.jpg',fb,'');
+for(const k of ['doarme','bea','sare','sareF','alearga','manca','scrieB','canta','pisica','caine'])ILL[k]=LOCALPH(0,ILL[k],k);
+for(const k of Object.keys(ILL.sq))ILL.sq[k]=LOCALPH(0,ILL.sq[k],'sq_'+k);
+for(const k of Object.keys(ILL.pr))ILL.pr[k]=LOCALPH(0,ILL.pr[k],'pr_'+k);
 const ACTS=[{w:'DOARME',syl:['DOAR','ME'],e:ILL.doarme},{w:'BEA',syl:['BEA'],e:ILL.bea},{w:'SARE',syl:['SA','RE'],e:ILL.sare},{w:'ALEARGĂ',syl:['A','LEAR','GĂ'],e:ILL.alearga},{w:'MĂNÂNCĂ',syl:['MĂ','NÂN','CĂ'],e:ILL.manca},{w:'SCRIE',syl:['SCRI','E'],e:ILL.scrieB}];
 const sylHtml=a=>a.syl.map((s,i)=>`<span class="s${i%4}">${s}</span>`).join('');
 async function g12(c){
@@ -1134,6 +1150,7 @@ const SIMG=(()=>{
   end:S(sky+ground+tree(20,88,1)+grass+star(190,30,13)+spark(60,36,1)+spark(160,60,.8)+rabbit(28,134)+squirrel(92,134)+flip(210,bear(210,134))+flip(160,owl(160,134))+luca(118,46,{la:[-24,-18],ra:[24,-18],c:1,w:3}),'Luca este fericit, înconjurat de animalele prietene'),
  };
 })();
+for(const k of Object.keys(SIMG))SIMG[k]=LOCALPH(0,SIMG[k],'poveste_'+k);
 const SIMG_AT={2:'forest',11:'rabbit',17:'squirrel',22:'bear',27:'owl',32:'end'};
 
 const STORY=['Într-o dimineață, Luca pleacă la plimbare.','El ajunge într-o pădure fermecată.','Aici, florile strălucesc, iar animalele vorbesc.','Luca aude un glas:','— Ajutor! Ajutor!','Este un iepuraș.','El și-a pierdut morcovul.','Luca caută prin iarbă.','Găsește morcovul sub o frunză.','— Uite morcovul tău!','— Mulțumesc, Luca! Ești un copil atent!','Luca zâmbește și merge mai departe.','Lângă un copac, vede o veveriță tristă.','Alunele ei sunt împrăștiate pe jos.','— Te ajut eu! spune Luca.','El adună alunele și le pune în coș.','— Mulțumesc, Luca! Ești un copil harnic!','Luca se bucură și își continuă drumul.','Lângă un pârâu, întâlnește un urs.','Ursul se teme să treacă peste apă.','— Sunt lângă tine! spune Luca.','Cei doi trec împreună peste un podeț.','— Mulțumesc, Luca! Ești un copil curajos!','Deodată, apare o bufniță fermecată.','— Luca, ai ajutat toate animalele.','Pădurea are un dar pentru tine!','Bufnița îi oferă o stea aurie.','— Aceasta este steaua bunătății!','Luca privește steaua și spune:','— Și eu pot să fac lucruri bune!','Animalele îl îmbrățișează.','Luca este fericit și mândru de el.','Din acea zi, Luca știe că este un copil important și că poate face multe lucruri frumoase.'];
