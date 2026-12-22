@@ -705,7 +705,7 @@ function dnd(el,{onDrop,onTap,onStart}){
   const sx=e.clientX,sy=e.clientY;let g=null,moved=false;
   const r=el.getBoundingClientRect(),ox=e.clientX-r.left,oy=e.clientY-r.top;
   const mv=ev=>{
-   if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>8){moved=true;g=el.cloneNode(true);g.classList.add('ghost');g.removeAttribute('id');g.style.cssText+=`;left:0;top:0;width:${r.width}px;height:${r.height}px;margin:0;`;document.body.appendChild(g);el.classList.add('lifted');onStart&&onStart(el)}
+   if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>8){moved=true;g=el.cloneNode(true);g.classList.add('ghost');g.removeAttribute('id');g.style.cssText+=`;position:fixed;left:0;top:0;width:${r.width}px;height:${r.height}px;margin:0;`;document.body.appendChild(g);el.classList.add('lifted');onStart&&onStart(el)}
    if(moved)g.style.transform=`translate(${ev.clientX-ox}px,${ev.clientY-oy}px) scale(1.06)`;
   };
   const up=ev=>{
@@ -1111,7 +1111,7 @@ const SEQ=[
  {t:'Spălatul pe mâini',s:[[ILL.sq.sp1,'Băiatul își udă mâinile cu apă.'],[ILL.sq.sp2,'Săpunește mâinile.'],[ILL.sq.sp3,'Clătește mâinile cu apă.'],[ILL.sq.sp4,'Șterge mâinile cu prosopul.']]},
  {t:'Plantarea unei flori',s:[[ILL.sq.pl1,'Un copil plantează o sămânță.'],[ILL.sq.pl2,'Copilul udă pământul.'],[ILL.sq.pl3,'Planta crește.'],[ILL.sq.pl4,'Apare o floare.']]},
  {t:'Pregătirea ghiozdanului',s:[[ILL.sq.bp1,'Se uită la orar.'],[ILL.sq.bp2,'Alege rechizitele.'],[ILL.sq.bp3,'Pune rechizitele în ghiozdan.'],[ILL.sq.bp4,'Închide ghiozdanul.']]},
- {t:'Îmbrăcarea copilului',s:[[ILL.sq.dr1,'Copilul își pune tricoul.'],[ILL.sq.dr2,'Copilul își pune pantalonii.'],[ILL.sq.dr3,'Copilul își pune șosetele.'],[ILL.sq.dr4,'Copilul se încalță.']]},
+ {t:'Îmbrăcarea copilului',s:[[ILL.sq.dr2,'Copilul își pune pantalonii.'],[ILL.sq.dr3,'Copilul își pune șosetele.'],[ILL.sq.dr4,'Copilul se încalță.']]},
  {t:'Pregătirea unui sandviș',s:[[ILL.sq.sa1,'Fata așează felia de pâine pe farfurie.'],[ILL.sq.sa2,'Adaugă o felie de cașcaval și una de șuncă.'],[ILL.sq.sa3,'Acoperă ingredientele cu a doua felie de pâine.'],[ILL.sq.sa4,'Mănâncă sendvișul pregătit.']]},
  {t:'Construirea unui om de zăpadă',s:[[ILL.sq.sn1,'Copilul formează trei bulgări de zăpadă.'],[ILL.sq.sn2,'Așează bulgării unul peste altul.'],[ILL.sq.sn3,'Adaugă ochii, nasul și brațele.'],[ILL.sq.sn4,'Îi pune o căciulă și un fular.']]}];
 async function g41(c){
@@ -1358,7 +1358,6 @@ VIEWS['s-eval']=()=>{
    <p class="small">Primul răspuns: <b id="a1"></b></p><p class="small">Răspuns curent: <b id="a2"></b></p>
    <details><summary>Răspuns așteptat</summary><p class="small">${esc(expected(t))}</p></details>
    <div class="evl-scores">${SCORES.map(([v,l])=>`<button type="button" data-v="${v}"><b>${v}</b> · ${l}</button>`).join('')}</div>
-   <label class="f" for="nt">Observații</label><textarea id="nt">${esc(it.note)}</textarea>
    <div class="bar"><button class="btn sec sm" id="redo">Reia sarcina</button><span class="saved" id="sv"></span></div></aside>
  </div>
  <div class="bar">${i?`<button class="btn sec" ${at(i-1)}>← Înapoi</button>`:''}<div class="sp"></div><button class="btn" ${at(i+1)}>${i+1<EVAL.length?'Sarcina următoare →':'Vezi rezultatele →'}</button></div>`;
@@ -1367,7 +1366,6 @@ VIEWS['s-eval']=()=>{
  const draw=prev=>evalTask(t,$('#play'),prev,answer);
  draw(it.cur);paint();
  $$('.evl-scores button').forEach(b=>b.onclick=()=>{it.score=it.score===b.dataset.v?'':b.dataset.v;const n=$$('.evl-nav button')[i];n.classList.toggle('on',false);paint();saveSoon(c)});
- $('#nt').oninput=e=>{it.note=e.target.value;saveSoon(c)};
  $('#redo').onclick=()=>draw('');
  $('#rep').onclick=()=>speak(t.say,.9);
  if(!t.text)speak(t.say);
