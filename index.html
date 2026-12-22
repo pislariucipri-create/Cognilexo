@@ -206,6 +206,7 @@ footer.note{text-align:center;color:var(--ink2);font-size:15px;margin-top:10px}
 .em img.ph,.ph{width:1em;height:1em;object-fit:contain;background:#fff;border-radius:12px;display:block;margin:0 auto}
 .seqc .em img.ph{width:100%;height:auto;aspect-ratio:240/170;object-fit:contain;background:#fff;border-radius:16px;border:2px solid var(--line)}
 .ill img.ph,.scenebox img.ph,.sfig img.ph{width:min(400px,94%);height:auto;aspect-ratio:240/170;object-fit:contain;border-radius:24px;border:3px solid var(--line);background:#fff;margin:0 auto}
+.opts.aud .pic{min-height:180px}.opts.aud .pic .em{font-size:clamp(90px,26vw,112px)}
 .evl-info{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 12px}
 .evl-info div{background:var(--lav2);border-radius:18px;padding:8px 16px}
 .evl-info span{display:block;font-size:14px;font-weight:800;color:var(--ink2)}
@@ -734,7 +735,7 @@ async function g11(c){
  for(const t of sample(OBJ,8)){
   const opts=shuffle([t,...sample(OBJ.filter(o=>o.w!==t.w),3)]);
   c.begin('Obiect: '+t.w,['r1']);
-  c.play.innerHTML=`<div class="opts">${opts.map(o=>`<button class="pic" data-w="${o.w}" aria-label="imagine">${em(o.e)}</button>`).join('')}</div>`;
+  c.play.innerHTML=`<div class="opts aud">${opts.map(o=>`<button class="pic" data-w="${o.w}" aria-label="imagine">${em(o.e)}</button>`).join('')}</div>`;
   c.instr('Arată-mi: '+t.w+'.');
   await pickOne(c,c.play,'.pic',b=>b.dataset.w===t.w);
  }
